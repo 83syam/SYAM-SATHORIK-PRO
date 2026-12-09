@@ -2729,15 +2729,31 @@ if (HALAMAN === 'creator') {
     document.title = 'SATHORIK PRO INT - Creator';
     _el('inputPassword').placeholder = 'Password Creator';
     aturFormLogin();
-    /* setelah username+password benar, sambungkan ke cloud admin bila sesinya sudah ada di perangkat ini */
+    /* setelah username+password benar, masuk ke akun admin cloud (username@creator.sathorik.id) agar kode lisensi tersimpan di server */
     const _loginCreatorLokal = prosesLoginSathorik;
     prosesLoginSathorik = async function () {
+        const u = (_el('inputUsername').value || '').trim(), pw = _el('inputPassword').value || '';
         await _loginCreatorLokal();
         if (!sesiCreator || !sb) return;
         try {
+            const emailAdm = u.toLowerCase() + '@creator.sathorik.id';
             const { data: { session } } = await sb.auth.getSession();
-            if (session) { const r = await sb.rpc('is_admin'); if (r.data) { cloud.email = session.user.email || ''; await masukCreatorCloud(); } }
-        } catch (e) { console.warn(e); }
+            if (!session || String(session.user.email || '').toLowerCase() !== emailAdm) {
+                const r = await sb.auth.signInWithPassword({ email: emailAdm, password: pw });
+                if (r.error) throw r.error;
+            }
+            const a = await sb.rpc('is_admin');
+            if (!a.data) throw new Error('akun ini belum terdaftar sebagai admin');
+            cloud.email = emailAdm; await masukCreatorCloud();
+        } catch (e) {
+            toastCloud('Belum tersambung ke cloud (' + (e.message || e) + '). Kode lisensi belum bisa dibuat.', 'err');
+        }
+    };
+    /* cegah kode "lokal" yang tidak dikenal server */
+    const _genKodeBolehCloud = generateKodeBaru;
+    generateKodeBaru = function () {
+        if (!cloud.admin) { alert('Belum tersambung ke cloud, jadi kode ini TIDAK akan dikenali aplikasi pedagang.\nKeluar lalu Login Creator lagi dengan koneksi internet.'); return; }
+        return _genKodeBolehCloud();
     };
 }
 
