@@ -1,0 +1,18 @@
+# Mencegah proyek Supabase gratis "tertidur" setelah 1 minggu tanpa aktivitas.
+# Simpan di repository GitHub aplikasi pada folder .github/workflows/
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: '0 2 */3 * *'   # tiap 3 hari, jam 02:00 UTC
+  workflow_dispatch: {}      # bisa dijalankan manual lewat tab Actions
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping database
+        run: |
+          curl -fsS -X POST "https://ypdtvhbyzcjevlhhemjr.supabase.co/rest/v1/rpc/info_warung" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwZHR2aGJ5emNqZXZsaGhlbWpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5ODEzNjUsImV4cCI6MjExMDU1NzM2NX0.Zi_BUilxvlOTuq-_2JmgG2lzoJujcMn-KnwuMEmpoy0" \
+            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwZHR2aGJ5emNqZXZsaGhlbWpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5ODEzNjUsImV4cCI6MjExMDU1NzM2NX0.Zi_BUilxvlOTuq-_2JmgG2lzoJujcMn-KnwuMEmpoy0" \
+            -H "Content-Type: application/json" \
+            -d '{"p_slug":"keepalive"}'
